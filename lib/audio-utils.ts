@@ -32,47 +32,47 @@
  * @throws Error if file cannot be loaded or is invalid
  */
 export async function getAudioDuration(file: File): Promise<number> {
-    return new Promise((resolve, reject) => {
-      const audio = new Audio();
-      // Create temporary URL for file (revoked after use)
-      const objectUrl = URL.createObjectURL(file);
-  
-      // Success: Metadata loaded, duration available
-      audio.addEventListener("loadedmetadata", () => {
-        URL.revokeObjectURL(objectUrl); // Clean up memory
-        resolve(Math.floor(audio.duration)); // Return duration in whole seconds
-      });
-  
-      // Error: File couldn't be decoded or is corrupted
-      audio.addEventListener("error", () => {
-        URL.revokeObjectURL(objectUrl); // Clean up memory
-        reject(new Error("Failed to load audio file"));
-      });
-  
-      // Start loading audio file
-      audio.src = objectUrl;
+  return new Promise((resolve, reject) => {
+    const audio = new Audio();
+    // Create temporary URL for file (revoked after use)
+    const objectUrl = URL.createObjectURL(file);
+
+    // Success: Metadata loaded, duration available
+    audio.addEventListener("loadedmetadata", () => {
+      URL.revokeObjectURL(objectUrl); // Clean up memory
+      resolve(Math.floor(audio.duration)); // Return duration in whole seconds
     });
-  }
-  
-  /**
-   * Estimate duration from file size (fallback)
-   *
-   * Rough calculation assuming average bitrate of 128kbps for MP3.
-   * Used when duration extraction fails (corrupted metadata, unsupported format).
-   *
-   * Formula:
-   * - 1 MB at 128kbps ≈ 8 minutes
-   * - fileSize (MB) * 8 = duration (minutes)
-   *
-   * Accuracy:
-   * - ±30% for typical podcast audio (varies by bitrate and format)
-   * - Good enough for progress estimates
-   * - Not suitable for precise calculations
-   *
-   * @param fileSize - File size in bytes
-   * @returns Estimated duration in seconds
-   */
-  export function estimateDurationFromSize(fileSize: number): number {
-    // Convert bytes to MB, multiply by 8 (minutes per MB), convert to seconds
-    return Math.floor((fileSize / (1024 * 1024)) * 8 * 60);
-  }
+
+    // Error: File couldn't be decoded or is corrupted
+    audio.addEventListener("error", () => {
+      URL.revokeObjectURL(objectUrl); // Clean up memory
+      reject(new Error("Failed to load audio file"));
+    });
+
+    // Start loading audio file
+    audio.src = objectUrl;
+  });
+}
+
+/**
+ * Estimate duration from file size (fallback)
+ *
+ * Rough calculation assuming average bitrate of 128kbps for MP3.
+ * Used when duration extraction fails (corrupted metadata, unsupported format).
+ *
+ * Formula:
+ * - 1 MB at 128kbps ≈ 8 minutes
+ * - fileSize (MB) * 8 = duration (minutes)
+ *
+ * Accuracy:
+ * - ±30% for typical podcast audio (varies by bitrate and format)
+ * - Good enough for progress estimates
+ * - Not suitable for precise calculations
+ *
+ * @param fileSize - File size in bytes
+ * @returns Estimated duration in seconds
+ */
+export function estimateDurationFromSize(fileSize: number): number {
+  // Convert bytes to MB, multiply by 8 (minutes per MB), convert to seconds
+  return Math.floor((fileSize / (1024 * 1024)) * 8 * 60);
+}

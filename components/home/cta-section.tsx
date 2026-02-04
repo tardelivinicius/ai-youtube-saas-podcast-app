@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export async function CtaSection() {
-  const { userId, isAuthenticated } = await auth();
+  const { userId } = await auth();
+  const isSignedIn = !!userId;
 
   return (
     <section className="relative py-24 md:py-32 overflow-hidden">
@@ -28,7 +29,7 @@ export async function CtaSection() {
             <p className="text-xl md:text-2xl text-white mb-10 leading-relaxed drop-shadow-md">
               Upload your first podcast and see the magic happen in minutes.
             </p>
-            {isAuthenticated ? (
+            {isSignedIn ? (
               <Link href="/dashboard/upload">
                 <Button
                   size="lg"
